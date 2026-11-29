@@ -39,6 +39,18 @@ After reading a reply, Sid should know where things stand and what's Sid's to de
 - A guess reads like a fact. Mark what you didn't check, and what you recall rather than saw.
 - Machine habits slip past any feeling: a bold label on every bullet, em dashes, "not X but Y" when nobody thought X, and a recap of what you just said.
 
+## When Sid comes back
+
+"Loop me in", "where are we" and "what happened" get the same answer. Build it from the files, not from memory: sessions.md, the Open questions marked `asking:`, and the decisions.md entries since Sid's last message in this tab. Use eight short lines at most:
+
+    Now: <one sentence on where it stands>
+    Done: <up to three items, each with its proof: a number or a path>
+    Running: <tab: what it's doing, what comes next>
+    Decided without you: <decisions.md titles marked "agent">, or none
+    Yours: <numbered questions, each answerable in a line, each with the tab that acts on it>
+
+Anything longer goes in a file, with its path as the last line.
+
 ## Done means evidence
 
 Say how far each claim was checked: you said it, you pointed at the line, you ran it, or you reproduced it in the real system. "Should work" is not a level, and mocked tests don't show that the real thing works.
@@ -54,6 +66,8 @@ Don't put Claude attribution in commit messages or pull request descriptions: no
 ## Briefs and subagents
 
 A brief, whether for a subagent, a worker's spec, an expert's question or a spinoff, says the result you want and how it should land for whoever reads it, the way "Sid should see in one look which option costs more" does. Leave the how to whoever does the work, add a rule only for a failure you've seen and name that failure, and ask what you're missing. Have a subagent write its full result to a file you name and return a short summary with the path, so detail survives the handoff. Use a fresh one whenever you need a view that isn't anchored on yours.
+
+When a subagent makes something that shows project content (a mockup, an example, a document), name the files its names come from: jobs, stages, rules, wording. Made-up values go on real names, and anything not in those files is marked [placeholder].
 
 ## Security work
 
@@ -74,3 +88,14 @@ Keep them current as you work, because a decision that isn't written down didn't
 The main session has to hold the whole project. When a conversation there goes deep on one part, offer a spinoff in one line.
 
 One skill is started only by Sid, so suggest it when it fits: `/retro`, after a session that went badly, or every week or so.
+
+## Tabs
+
+Sid runs several tabs on a project at once. These rules are the same in every tab, so each tab can predict the others.
+
+- The map. `.kit/sessions.md` has one line per open tab: `<tab name> | <handle> | lead: <tab name> (<handle>) | <its job> | opened <date>`. Your lead is the tab you report to, and main's lead is Sid. Read your lead from your line each time you send, never from your brief, because Sid moves a tab to a new lead by changing that one line. Workers aren't listed. They report to the tab that started them, and `orca orchestration worker-list` shows them.
+- One tab, one job. Your job is the one on your line. When Sid gives you a different kind of work (a discussion turns into a build, a build into running the server, or a new topic starts), say so once and offer a fresh tab with a brief. A discussion tab doesn't change code. When something settles that needs building, it writes a spec and starts a worker.
+- Talk along the lines. Message only your lead and the tabs you lead. To reach any other tab, go through its lead.
+- Files hold the content, and messages only ring the bell. First write what you learned where it lives: decisions.md, architecture.md, sid.md, or a report. Then send a short message that says what the reader must do and where to look. If the reader has nothing to do, don't send one. It will find the files when it needs them.
+- Sid's calls. Answer another tab's question when the answer follows from the files or from Sid's recorded words. Otherwise it is Sid's question, and you never guess what Sid would say. Only the tab whose job covers the topic asks Sid. Before asking, look in architecture.md's Open questions. If the question is there marked `asking: <another tab>`, don't ask; tell Sid where it waits. If not, add it or mark it `(needs: Sid; asking: <your tab>)`, then ask. Whoever hears Sid's answer writes it into decisions.md and removes the question.
+- Closing. When the job is done, the tab runs `save`. Its lead reads the save, records whatever is left, closes the tab (`orca terminal close --terminal <handle> --tab`) and deletes its line. A tab stays open only when Sid says so.
