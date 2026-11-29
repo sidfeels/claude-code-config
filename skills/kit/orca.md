@@ -35,23 +35,23 @@ Sid works mostly in Orca, a desktop app that runs many agent terminals side by s
 
 - Start a worker:
   ```
-  orca orchestration worker-start --environment local --spec-file <file> --task-title "Worker: <part>" --worktree current --keep-open --agent claude --model <id>
+  orca orchestration worker-start --environment local --spec-file <file> --task-title "Worker: <part>" --worktree current --agent claude --model <id>
   ```
   `--task-title` names the worker's tab. The spec is the worker's whole brief. Orca puts a preamble in front of it that tells the worker how to ask and how to report. `--environment local` keeps the worker on this machine even when a paired server is selected.
 - Orca's guide says to start at most about four workers at once and the rest as those report. If `worker-start` fails, don't run it again; do only what the CLI prints.
 - A finished worker sends `worker_done` with a short report (it can name a report file with `--report-path`), and Orca wakes the coordinator, which is the session that started the worker. `orca orchestration worker-read` shows a worker's output.
 - A worker can ask the coordinator a question with `orca orchestration ask`, and Orca wakes the worker with the answer.
-- Without `--keep-open`, a worker in `current` closes about 2 minutes after it reports. Use `--keep-open` whenever Sid may want to review the worker. Release it with `orca orchestration worker-release --dispatch <id>` when no one needs it any more. The dispatch id is in the start receipt, so record it.
+- Finished workers close by themselves, a worker in `current` about 2 minutes after it reports. `orca orchestration send --to dispatch:<id>` reopens one as a follow-up task, which reports with `worker_done` again. `orca orchestration worker-list` lists the Run's workers, released ones included, with their dispatch ids. `--keep-open` is only for a worker whose chat Sid will keep using; release one with `orca orchestration worker-release --dispatch <id>` when no one needs it.
 - When Sid types into a busy worker, the message is queued until the worker's whole turn ends. That can be after the worker has already reported. To steer a worker right away, Sid presses Stop (Esc) in its tab and then types.
 - A worker runs on the model `--model` names, and without the flag on a model Orca picks. Whether it would follow the project's settings.json `model` instead is untested, so pass the flag.
 - The coordinator gets a "stopped without reporting" alert whenever a worker ends its turn without reporting: when Sid starts chatting with it mid-task (one alert, then silence), and when it ends its turn to wait on its own background run.
-- After a worker reports, Sid's further requests to it are untracked new work, and main isn't told. That's why specs say: after reporting, send main a one-line status for every change.
+- After a worker reports, anything Sid types in its tab is untracked new work, and main isn't told. That's why a change after a report goes through main, as a follow-up with `send --to dispatch:<id>`, which Orca tracks.
 - Workers launch on Orca's selected account; there's no flag to choose one. To check whether it's this session's:
   1. Run `orca account list`.
   2. Find this session's account. If this session runs on an Orca-managed account, its `$CLAUDE_CONFIG_DIR` contains the account id. Otherwise compare emails: `$CLAUDE_CONFIG_DIR/.claude.json`, or `~/.claude.json` when the variable is unset.
 
-  Sid can switch the account in Orca, and with the "Never restart" setting running sessions keep their account.
-- A Run (Orca's record of a coordinator and its workers) is tied to the main tab and deleted about a day after it settles. A new main in another tab picks up an existing Run with `orca orchestration run-list`, then `run-use --id <run>`. The Run doesn't last, so record the Run id and dispatch ids in `.kit/sessions.md`.
+  If it isn't, tell Sid before launching. The only way to put workers on the other account is to change Orca's selected account, which changes it for every new launch. With the "Never restart" setting, running sessions keep their account.
+- A Run (Orca's record of a coordinator and its workers) is tied to the main tab and deleted about a day after it settles. A new main in another tab picks up an existing Run with `orca orchestration run-list`, then `run-use --id <run>`. The Run doesn't last, so record the Run id on main's line in `.kit/sessions.md`.
 - `orca skills get orchestration` prints Orca's own full guide.
 
 ## Worktrees
@@ -61,6 +61,9 @@ Sid works mostly in Orca, a desktop app that runs many agent terminals side by s
 
 ## Accounts and settings
 
+- A session's account is its config folder, `$CLAUDE_CONFIG_DIR` (`~/.claude` when unset). `claude` in a plain terminal is the work account, in `~/.claude`. `claude2` is a shell alias for the personal account, in `~/.claude-personal`, and `claude-personal` is the same alias under its older name. Inside Orca, `claude` and every tab Orca opens use Orca's selected account, kept in `~/Library/Application Support/orca/claude-profiles/<id>/home`.
+- To see which account a session is on, type `/status` in it, or read `oauthAccount` in `$CLAUDE_CONFIG_DIR/.claude.json` (`~/.claude.json` when the variable is unset).
+- Each account keeps its own settings.json: the permission mode, user-level hooks and sandbox settings. `~/.claude-personal` has almost none, so a session there asks before most actions unless Sid copies the settings over.
 - Orca keeps one selected account for new launches: `orca account list` shows it, and `orca account select --agent claude --account <id or email>` changes it. That setting is global. Switching it from the CLI or a phone can restart running sessions on the old account and break workers. The fix is the setting "When you switch accounts while Claude is running: Never restart".
 - Orca gives each managed account its own folder and fills it from `~/.claude` when it sets the account up: folders are linked, settings are copied, and CLAUDE.md is written as an import. The kit doesn't depend on this, because it lives in each project's `.claude/` folder, which Claude Code reads on any account. It matters only for Sid's own user-level skills and settings. This was read from the 1.4.271 setup code.
 - In an Orca terminal, `claude` is a shell function that starts Claude on the selected account. It steps aside when `CLAUDE_CONFIG_DIR` was set by hand to another folder, so `claude-personal` still gives the personal account there. This was read from the 1.4.271 code, not run in a tab; `/status` in the session shows the account.

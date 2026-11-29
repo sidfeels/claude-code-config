@@ -1,18 +1,17 @@
 ---
 name: save
-description: Put everything worth keeping from this session into the project files, or send it to main if this is a worker, then confirm the session is safe to close. Use for /save, "save", "wrap up", or before closing or clearing a session.
+description: Put everything worth keeping from this session into the project files, tell its lead what it must do, and leave the tab for its lead to close. Use for /save, "save", "wrap up", or before closing or clearing a session.
 ---
 
 # Save
 
-Sid keeps sessions open for fear of losing what's in them, and the tabs pile up. Saving removes that fear. Once it's done, everything a later session needs is either in the files or with main, and this session can close.
+Sid keeps sessions open for fear of losing what's in them, and the tabs pile up. Saving removes that fear. Once it's done, everything a later session needs is in the files, and the tab's lead closes it.
 
 ## Who writes what
 
 What a session writes down is what later sessions build on, so the writer must have seen what it records.
 
-- A main session, or a spinoff that talked with Sid, writes the project files directly.
-- A build worker owns only its folders. Its spec names main as the owner of the shared files (architecture.md, decisions.md, sid.md). A worker writes nothing there. It puts everything in its message to main, and main records it.
+- A tab writes the project files for its own job directly: its part's lines in architecture.md, the decisions it made or heard, its results. Only parallel workers sharing one folder don't. They put everything in their report, and the tab that started them records it.
 - Only a session that heard Sid directly writes to sid.md, or records "Sid" as the one who decided something.
 
 ## What to keep
@@ -54,26 +53,12 @@ git check-ignore -q sid.md || echo "sid.md is NOT ignored"
 
 If that prints, stop and add `/sid.md` to `.git/info/exclude` before doing anything else.
 
-## Tell main
+## Tell your lead
 
-Skip this if the session is main. Otherwise, main's address is in the brief or spec.
+Skip this if Sid is your lead. Your lead is on your line in `.kit/sessions.md`.
 
-1. Write the message to `.kit/messages/<date>-<part>.md`. Say:
-   - what settled;
-   - what's still open;
-   - which files changed (or, for a worker, everything main should record);
-   - anything that affects other parts.
-
-   The file keeps the message safe even if main was closed when it was sent.
-2. Send it:
-   - **Orca:** `orca orchestration send --to <main's address> --subject "saved: <part>" --body-file .kit/messages/<file>`. A body-file sends the text as written; quoting it inline lets the shell eat backticks and `$`. On the work account the sandbox may block `orca`; if so, rerun it outside the sandbox.
-   - **Plain terminal:** tell Sid to point main at the file.
-3. If you're a spinoff, remove your line from `.kit/sessions.md`.
+Write `.kit/messages/<date>-<tab>-to-<lead>-<n>.md`. Say what your lead must do (commit these files, change a part it owns), which files you changed, and what's still open and who must answer it. Everything else is already in the files. Send it with `orca orchestration send --to <lead's handle> --subject "saved: <tab>" --body-file <that file>`. In a plain terminal, tell Sid to point the lead at the file.
 
 ## Reply
 
-At most five lines:
-
-- what you wrote and where;
-- anything you chose not to keep, and why;
-- then "Safe to close."
+Use the shape under "When Sid comes back" in `rules/working-with-sid.md`, ending with "Saved. <lead> closes this tab." If Sid is your lead, end with "Saved. Close this tab when you like."

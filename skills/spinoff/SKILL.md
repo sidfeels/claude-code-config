@@ -6,7 +6,7 @@ argument-hint: "<part or parts>"
 
 # Spinoff
 
-The main session holds the whole project, and going deep on one part would crowd that out and rot main's context. A spinoff gives the part its own session. It starts from a brief instead of from zero, and it ends with `save`, which writes everything back into the project files and tells main. Nothing should live only in a spinoff's conversation.
+The main session holds the whole project, and going deep on one part would crowd that out and rot main's context. A spinoff gives the part its own session. It starts from a brief instead of from zero, and it ends with `save`, which writes everything back into the project files and tells its lead. Nothing should live only in a spinoff's conversation.
 
 Put two or three parts in one spinoff when they share most of their decisions. Give a part its own spinoff when it would fill most of a session by itself.
 
@@ -23,19 +23,13 @@ Write `.kit/briefs/<part>.md`. Apart from the project files, it's the only conte
   - the part is settled, and has its "Works when" examples in Sid's words;
   - it is written into architecture.md, and into docs/<part>.md if it needs depth;
   - Sid has confirmed it in five sentences.
-- What isn't this session's to change: the other parts. If the discussion changes one, it tells main.
-- Main's address, and these instructions: "Start with the discuss skill and finish with the save skill. Open by telling Sid in a few lines what you take this part to be and what's still open, so Sid can correct the picture before the questions start."
+- What isn't this session's to change: the other parts. If the discussion changes one, it tells its lead.
+- Its kind: discuss (settles a part with Sid, and never changes code) or run (carries out a settled plan, like a rehearsal).
+- These instructions: "Your lead is on your line in `.kit/sessions.md`, and the Tabs rules in `rules/working-with-sid.md` apply. Start with the discuss skill and finish with the save skill. Open by telling Sid in a few lines what you take this part to be and what's still open."
 
 Keep your own opinion on contested choices out of the brief, or mark it as one view among several, so the spinoff thinks fresh. Mark anything that is your guess as a guess, because the spinoff can't tell your assumption from a decision.
 
 ## 2. Open the session
-
-Main's address goes in the brief, and it depends on where you're running.
-
-| Environment | How you know | Main's address |
-|---|---|---|
-| Orca | `$ORCA_TERMINAL_HANDLE` is set | `$ORCA_TERMINAL_HANDLE` |
-| Plain terminal | it isn't set | none; Sid relays |
 
 Run the kit's script:
 
@@ -45,22 +39,8 @@ Run the kit's script:
 
 The script opens a tab on this session's account, with the project's model. Outside Orca it prints the command for Sid to paste instead. Don't build the command by hand. When Sid names the other account or a model for this spinoff, pass them as the third and fourth arguments; the `kit` skill, under Which account, says how.
 
-## 3. Record it and hand over
+## 3. Hand over
 
-Add the session to `.kit/sessions.md`, with its address (the terminal handle from the script's output).
+In Orca, `open-session.sh` adds the tab's line to `.kit/sessions.md`, with you as its lead. Tell Sid in one line the tab's name, and to say "save" there when the part feels settled.
 
-Tell Sid in one or two lines:
-- the tab's name;
-- that in Orca it opened beside the active tab;
-- to say "save" there when the part feels settled.
-
-## When main hears back
-
-The spinoff's save sends main a short message: what settled, what's still open, which files changed. Then:
-
-1. Read the changed files, not just the message.
-2. Check that the part's decisions don't contradict the rest of the design.
-3. Check the part's Status line in architecture.md, and remove its line from `.kit/sessions.md` if the spinoff didn't.
-4. If anything affects other parts, tell Sid in one line.
-
-A copy of every message also lands in `.kit/messages/`, so nothing is lost if main was closed when it arrived.
+When its save arrives, read the changed files, not just the message. Check its decisions against the rest of the design, tell Sid in one line if another part is affected, then close the tab (Tabs, Closing).

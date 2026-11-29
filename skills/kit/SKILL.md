@@ -20,20 +20,9 @@ Check this once per session; it's cheap.
 
 ## Which account
 
-Sid has two Claude subscriptions, work and personal, and uses both for capacity: when one is near its limit, work moves to the other. Either can run any project, except security and red-team work (the working rules, under Security work).
+Sid has two Claude subscriptions, work and personal, and moves work to whichever has room. Either can run any project, except security and red-team work (the working rules, under Security work). Which config folder each one is, and how to tell which one a session is on: orca.md, under Accounts and settings.
 
-A session's account is its config folder, `$CLAUDE_CONFIG_DIR`, which defaults to `~/.claude` when unset:
-
-- `claude` in a plain terminal is the work account, in `~/.claude`.
-- `claude2` is the personal account, in `~/.claude-personal`. It's a shell alias, and `claude-personal` is the same alias under its older name. It works inside an Orca tab too, because Orca's wrapper around `claude` leaves alone a config folder Sid set by hand.
-- Inside Orca, `claude` and every tab Orca opens use Orca's selected account, kept in `~/Library/Application Support/orca/claude-profiles/<id>/home`. `orca account list` shows which one is selected.
-- To see which account a session is on, type `/status` in it, or read `oauthAccount` in `$CLAUDE_CONFIG_DIR/.claude.json` (`~/.claude.json` when the variable is unset).
-
-Launch on your own account unless Sid says otherwise. Sid opened this session on the account that has room, and a spinoff on the other one spends the limit Sid is trying to save. `${CLAUDE_SKILL_DIR}/open-session.sh "<title>" "<prompt>"` opens a session on your own account. When Sid asks for the other one, add `work` or `personal` as a third argument; Sid calls the personal account "claude2". When Sid names a model for that one session, add it as a fourth argument (with `same` third to keep the account); otherwise it gets Sid's model from `.claude/settings.local.json`, like any `claude` started in this folder. The script was tested against Orca's account folders, which contain a space, so use it instead of writing the command by hand.
-
-Orca workers are the one exception: they always launch on Orca's selected account, and the build skill says what to tell Sid first.
-
-The kit is the same on both accounts, because it lives in this project's `.claude/` folder and Claude Code reads that whichever account is in use. What stays separate is each account's own settings.json: the permission mode, user-level hooks and sandbox settings. `~/.claude-personal` has almost none, so a session there asks before most actions unless Sid copies the settings over.
+Launch on your own account unless Sid says otherwise, because a session on the other one spends the limit Sid is trying to save. `${CLAUDE_SKILL_DIR}/open-session.sh "<title>" "<prompt>"` opens a session on your own account. When Sid asks for the other one, add `work` or `personal` as a third argument (Sid calls the personal account "claude2"). When Sid names a model for that one session, add it as a fourth argument, with `same` third to keep the account. Use the script instead of writing the command by hand, because Orca's account folders contain a space. Orca workers always launch on Orca's selected account (orca.md, under Workers).
 
 ## Project files
 
@@ -47,7 +36,7 @@ Every project has the following files, each made from a template in `${CLAUDE_SK
 | `CLAUDE.md` | The project's own facts, which a session can't find by looking: where to start, how to run and check it for real, and its rules. In Sid's own repo it's committed. In a team's repo their CLAUDE.md stays theirs, and Sid's notes go in CLAUDE.local.md, which is kept out of git. |
 | `docs/<part>.md` | Depth for a part, created only when architecture.md's short entry isn't enough. |
 | `.claude/` | This project's own copy of the kit: its skills, its agents and `rules/working-with-sid.md`. `kit-version` names the kit commit it came from, and `settings.local.json` holds Sid's model. None of it is in git; a new machine gets it by running the setup prompt again. |
-| `.kit/` | Session scratch: briefs, worker specs and reports, run output, messages between sessions, expert reports, and `sessions.md`, the list of sessions working on the project right now. It is kept out of git. It is never the record; anything that matters gets copied into the files above. |
+| `.kit/` | Session scratch: briefs, worker specs and reports, run output, messages between sessions, expert reports, and `sessions.md`, the map of open tabs. It is kept out of git. It is never the record; anything that matters gets copied into the files above. |
 
 Each template opens with a short header that says what belongs in the file and how to write it. Keep the header when you create a file, and follow it whenever you edit.
 
@@ -57,29 +46,17 @@ Setting the kit up in a folder, fitting it to a team's repo, replacing Sid's old
 
 ### One home for each thing
 
-The file set is small on purpose. Each kind of thing has exactly one home, so the next session knows where to look and Sid knows where to read:
-
-- Open questions live only in architecture.md, under Open questions.
-- The sessions working on the project right now are listed only in `.kit/sessions.md`, one line each: `<tab name> | <address> | <what it's doing> | started <date>`. The Orca Run id goes on its first line. A session's line is removed when it saves and closes. The list is scratch, because a terminal address means nothing outside this machine.
-- How things work today lives only in architecture.md.
-- Decisions and their history live only in decisions.md, each with the real reason and who decided. A reversal is a new entry there.
-
-Who writes what matters as much as where. Later sessions build on what's written, so the writer must have seen what it records:
-
-- Main, and spinoffs that talk with Sid, write the project files.
-- Workers own only their folders. They send everything else to main, which records it.
-- Subagents write only their own report files.
-- Only a session that heard Sid directly writes to sid.md, or records "Sid" as the one who decided.
+Each kind of thing has exactly one home, so the next session knows where to look: open questions in architecture.md's Open questions, how things work today in architecture.md, decisions and their history in decisions.md, and the open tabs in `.kit/sessions.md`. How tabs talk and how the map is kept: `rules/working-with-sid.md`, under Tabs. Who writes what: the `save` skill. Subagents write only their own report files.
 
 ## Resuming as main
 
 When main's tab was closed, its context was compacted, or Sid asks "where are we", rebuild the picture from what was written down, not from memory:
 
-1. Read architecture.md: each part's Status, and Open questions. Then read `.kit/sessions.md`, which lists each live session's address, and the Run and dispatch ids.
+1. Read architecture.md: each part's Status, and Open questions. Then read `.kit/sessions.md`, which lists each open tab, its lead, and main's Run id.
 2. Read any messages in `.kit/messages/` newer than the last time main recorded something.
 3. Orca: run `orca orchestration run-list`, then `run-use --id <run>`, then `orca orchestration inbox --terminal run:<run> --limit 50`. That gives you the Run, its workers and the mail. `orca orchestration worker-list` shows which workers are still alive.
 
-Then tell Sid in a few lines what's done, what's running, and what's waiting on them.
+Then answer in the shape under "When Sid comes back" in `rules/working-with-sid.md`.
 
 ## Ways to get work done
 
@@ -91,20 +68,12 @@ Pick the lightest way that fits.
   - `expert`: an independent view through one lens;
   - `test-auditor`: judges a test suite.
 - A spinoff session (the spinoff skill). Use one when a part needs Sid's discussion in depth. It opens as a visible tab that Sid talks in.
-- Workers (the build skill). Use them to build settled parts in parallel. Each worker reports to main.
+- Workers (the build skill). Use them to build settled parts in parallel. Each worker reports to the tab that started it.
 - An expert debate (the expert skill). Use it when a decision needs independent views that argue until the real disagreement is clear.
 
 ## Claude Code itself
 
-[claude-code.md](claude-code.md) lists features that were checked against the docs on Claude Code 2.1.330:
-
-- skill and subagent frontmatter;
-- hooks;
-- `/goal`;
-- headless flags;
-- settings that exist, and ones that don't.
-
-Check it before you put a setting or flag into anything. A previous version of this kit used settings that didn't exist.
+[claude-code.md](claude-code.md) lists the Claude Code features and settings that were checked against the docs on 2.1.330. Check it before you put a setting or flag into anything, because a previous version of this kit used settings that didn't exist.
 
 ## Changing this kit
 
