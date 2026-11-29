@@ -42,6 +42,7 @@ Three rules for the whole spec:
 The spec covers:
 
 - **Goal:** what the part is for, and why it matters to the whole.
+- **Builds:** the decisions.md entry or architecture.md line this part carries out, and who decided it. If it says "agent" and the change is one Sid would want to see first (a contract, a rule users will see, money), ask Sid before you start the worker.
 - **Read first:** architecture.md whole, then this part's entry and the entries of the parts it depends on; the entries in decisions.md that name this part; docs/<part>.md if it exists.
 - **Done when:** the part's "Works when" examples, copied word for word. Each one has to run for real, with its command and output saved. Add any other proof the part needs: a real run where it touches real systems, tests where it's pure logic. Say whether a failing command means the work failed or is the thing to capture.
 - **Not in scope:** what to leave alone even if it looks useful: other parts, extra options, tidying code the worker doesn't own. Whatever a worker adds that nobody asked for is debt.
@@ -54,8 +55,7 @@ The spec covers:
   - Write real-run output under `.kit/runs/<part>/`, so two workers' runs never mix.
   - Don't edit files you don't own. If you need a change in one, ask main.
   - Ask main when the spec and the files don't answer something and a wrong guess would change the contract, a "Works when" example or another part, or would spend money or quota. Use `orca orchestration ask --question "<plain words>"`, carry on with work that doesn't depend on the answer, then end your turn; Orca wakes you with it. Decide anything smaller yourself and list it in your report. Never wait on Sid directly.
-  - Before you end your turn to wait on your own background run, send main one line: "waiting on <run>, about N min" (`orca orchestration send --to <main's address> --subject "waiting: <part>" --body-file <file>`). Orca tells main that a worker which ends its turn has stopped without reporting, and the line tells main to expect it.
-  - After you report, if Sid asks you for a change, send main a status covering four things: what changed, why (in Sid's words), whether your contract changed, and which proofs you reran.
+  - Before you end your turn to wait on your own background run, send main one line: "waiting on <run>, about N min" (`orca orchestration send --subject "waiting: <part>" --body-file <file>`; with no `--to`, a worker's mail goes to the tab that started it). Orca tells main that a worker which ends its turn has stopped without reporting, and the line tells main to expect it.
 - **Report:** write the full report to `.kit/reports/<part>.md`, and give that path in your short message to main (`worker_done` takes `--report-path`), so the detail survives the handoff. The report says:
   - what was built;
   - for each "Works when" example, the command you ran and where its output is;
@@ -64,7 +64,6 @@ The spec covers:
   - how you handled each concern;
   - anything that changes the contract or touches another part;
   - what you're unsure of, and how far you checked each claim.
-- **Main's address:** its Orca handle.
 
 Parts that would edit the same files either go in different waves or become one part.
 
@@ -73,24 +72,12 @@ Parts that would edit the same files either go in different waves or become one 
 **Orca.** Start one supervised worker per part, all in this folder:
 
 ```
-orca orchestration worker-start --environment local --spec-file .kit/specs/<part>.md --task-title "Worker: <part>" --worktree current --keep-open --agent claude --model <model>
+orca orchestration worker-start --environment local --spec-file .kit/specs/<part>.md --task-title "Worker: <part>" --worktree current --agent claude --model <model>
 ```
 
-`<model>` is Sid's model for this project: `model` in `.claude/settings.local.json`, else in `.claude/settings.json`, the one a plain `claude` here uses. Pass it on every start, because a worker doesn't reliably get it otherwise (orca.md, under Workers), even though Orca's own guide adds `--model` only when the user named one. If neither file sets a model, tell Sid and ask once. A model Sid names for one worker goes on that start only.
+`<model>` is Sid's model for this project: `model` in `.claude/settings.local.json`, else in `.claude/settings.json`. If neither sets one, ask Sid once. A model Sid names for one worker goes on that start only. orca.md, under Workers, has why each flag is there, the limit of about four at once, what to do when a start fails, and the account check to do before launching. Record only the Run id, on your own line in `.kit/sessions.md`, because Orca lists the workers.
 
-`--environment local` keeps the worker on this machine even when a paired server is selected. Use `--keep-open`. Without it, a worker closes two minutes after reporting, and Sid can't review it.
-
-Start at most about four workers at once, and start the rest as those report. That limit comes from Orca's own guide, which also shows how to start a group from one shell command (`orca skills get orchestration --reference references/parallel-start.md`).
-
-If `worker-start` fails, don't run it again, because a second start can leave two workers on one part. Do only what the CLI prints.
-
-Record each worker's dispatch id from the receipt in `.kit/sessions.md`, together with the Run id. You need these to release a worker, to message it, and to find everything again if main's tab is lost.
-
-Workers launch on Orca's selected account. If that isn't this session's account, tell Sid before you launch (the `kit` skill's orca.md, under Workers, says how to check). When Sid wants the workers on the other account, the only way is to change Orca's selected account first, so say what else that changes.
-
-**Elsewhere.** Use background subagents, one per part, each with the spec as its prompt.
-
-A separate worktree (`--worktree new-child`, or `isolation: "worktree"`) is only for a throwaway experiment. Worktrees start from the last commit, can't see each other's work, and are never merged back by Orca.
+**Elsewhere.** Use background subagents, one per part, each with the spec as its prompt. A separate worktree is only for a throwaway experiment (orca.md, under Worktrees).
 
 ## While it runs
 
@@ -122,19 +109,10 @@ A separate worktree (`--worktree new-child`, or `isolation: "worktree"`) is only
 
 Then show Sid what the wave produced: each part's "Works when" examples as they ran, with their output. Sid can judge output, and shouldn't have to judge code. Ask whether it's what Sid meant.
 
-Then tell Sid, in five lines or fewer:
-- what's built, how far each part is proven, and what's still a stand-in;
-- what needs Sid's eyes;
-- which worker tabs are open for review.
+Then tell Sid where things stand, in the shape under "When Sid comes back" in `rules/working-with-sid.md`, and name what's still a stand-in.
 
 ## Review
 
-Sid reviews one part at a time, in the worker's tab. For each change, the worker sends main the four-part status. Then:
-
-1. Update the files.
-2. If the contract changed, send the change to any worker still running on a part that uses this one, and rerun the proofs of every part whose "Depends on" names it.
-3. Commit "review: <part>: <change>", so each accepted change stays separable.
-
-When Sid is happy with a part, release its worker (`orca orchestration worker-release --dispatch <id>`) and close the tab.
+Sid reviews output here, not in workers' tabs. A change after a report goes to its worker as a follow-up (`orca orchestration send --to dispatch:<id>`), or to a new worker of one. Then update the files. If the contract changed, tell any worker still running on a part that uses it, and rerun the proofs of every part whose "Depends on" names it. Commit "review: <part>: <change>", so each accepted change stays separable.
 
 Fixing an old part works the same way. First reproduce the failure for real. If the design was wrong, the part goes back to discussion. If the build was wrong, the fix is a new wave of one.

@@ -1,6 +1,6 @@
 # How to use this kit
 
-Each project has one main session. It holds the whole picture, and it's the only session you need to keep. Every other session works on one part and writes back to the project files before you close it, so after "save" you can close any session except main.
+Each project has one main session. It holds the whole picture, and it's the only session you need to keep. Every other session does one job and writes back to the project files when you say "save". Then the tab that opened it closes it.
 
 A worker builds a settled part and reports to main. A spinoff is a tab where Sid discusses one topic.
 
@@ -18,7 +18,7 @@ The kit and your private files stay out of git, so on a new machine or a fresh c
 
 **Start a project.** Start `claude` in the folder, or `claude2` for the personal account. That session is main. Type `/discuss` followed by what you want to build. It asks a few questions at a time and creates the project files. It's done when you've confirmed the whole thing in five sentences of your own, and each part has two or three examples of it working, in your words.
 
-**Go deep on one part, or two or three related parts.** In main, type `/spinoff <part>`. A "Discuss: <part>" tab opens. Talk there. When the part feels settled, say "save": that session writes everything into the files and tells main. Then close it.
+**Go deep on one part, or two or three related parts.** In main, type `/spinoff <part>`. A "Discuss: <part>" tab opens. Talk there. When the part feels settled, say "save": that session writes everything into the files and tells main, and main closes the tab.
 
 **Hear how an expert would do it.** Type `/expert <question>`. Fresh subagents that haven't seen our plan each answer through a different lens. When they disagree, or you say "council", the two strongest views argue it out for up to two rounds, and whatever they still disagree on comes to you as the decision.
 
@@ -30,13 +30,13 @@ The kit and your private files stay out of git, so on a new machine or a fresh c
 - After that, there's one "Worker: <part>" tab per part, each reporting to main.
 - At the end of each wave, main runs everything for real, saves a checkpoint, has fresh agents review the riskiest part and the tests, and tells you what needs your eyes.
 
-**Review a part.** Drag its Worker tab to the left beside main and talk to it. The worker tells main about anything it changes. Close the tab when you're happy.
+**Review a part.** Main shows you what the part produced. Tell main what to change, and it sends the change to that part's worker as a follow-up. Finished workers close by themselves.
 
 **Use the other account, or another model.** A session the kit opens uses the same account as the session that opened it, and the project's model, which setup asked you for. To change either for one session, say so: "open this spinoff on personal", or "run this worker on <model>". Workers always use the account selected in Orca.
 
 **Add a thought while a worker is busy.** If it changes what the worker is building, press Esc in that tab, then type. Otherwise tell main, and it passes the thought on.
 
-**Pick up after a break, or after main was closed.** Ask main "where are we". It rebuilds the picture from the files and from Orca's records.
+**Pick up after a break, or after main was closed.** Ask main "where are we". It rebuilds the picture from the files and from Orca's records, and answers in eight short lines that end with what's yours to decide.
 
 **Fix something old that turned out broken.** Tell main. It reproduces the failure for real first. If the design was wrong, the part goes back to discussion; if the build was wrong, it's fixed as a wave of one.
 
@@ -50,7 +50,7 @@ The kit and your private files stay out of git, so on a new machine or a fresh c
 
 - Say "save" before closing any session that taught you something.
 - Don't leave a half-typed message in main for more than about 10 minutes while workers are running, because Orca may type a wake-up into the same box.
-- Keep main open. Close everything else freely.
+- Keep main open. A lead closes its tabs after they save; tell it if you want one kept.
 
 ## One-time setup
 
@@ -59,7 +59,7 @@ In Orca:
 - Leave hibernation off, so main never sleeps through a report.
 
 Optional, in Claude Code:
-- If the work account's sandbox keeps blocking `orca`, add it to `sandbox.excludedCommands` in `~/.claude/settings.json`.
+- So sessions can reach Orca without leaving the sandbox, add `orca orchestration *`, `orca terminal *` and an entry for the kit's open-session.sh to `sandbox.excludedCommands` in `~/.claude/settings.json` (orca.md, under Accounts and settings).
 
 ## Short prompts
 

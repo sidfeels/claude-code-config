@@ -36,7 +36,7 @@ Confirmed by Sid: <the date Sid said these back in their own words, or "not yet"
 
 <Everything undecided, and what each one is waiting for.>
 
-- [<part>] <question> (needs: Sid | a fact | a run)
+- [<part>] <question> (needs: Sid | a fact | a run; asking: <tab>, once a tab has put it to Sid)
 
 ## <Part>
 

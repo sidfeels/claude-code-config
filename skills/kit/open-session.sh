@@ -15,8 +15,9 @@
 # Orca's account folders live under "Application Support", and an unquoted path with a
 # space stops the new tab before Claude starts.
 #
-# In Orca it opens a terminal tab and prints Orca's JSON result. Anywhere else it prints
-# the command for Sid to paste into a new terminal.
+# In Orca it opens a terminal tab, prints Orca's JSON result, and adds the new tab's line to
+# .kit/sessions.md with this session as its lead. Anywhere else it prints the command for
+# Sid to paste into a new terminal.
 #
 # The command uses `env`, which runs the real claude binary directly. That skips Orca's
 # `claude` shell function, which would otherwise pick Orca's currently selected account.
@@ -49,7 +50,24 @@ else
 fi
 
 if [ -n "${ORCA_TERMINAL_HANDLE:-}" ] && command -v orca >/dev/null 2>&1; then
-  orca terminal create --title "$title" --command "$cmd" --json
+  # Orca prints its JSON errors on stdout too, so print what came back before exiting on one.
+  status=0
+  out=$(orca terminal create --title "$title" --command "$cmd" --json) || status=$?
+  printf '%s\n' "$out"
+  [ "$status" -eq 0 ] || exit "$status"
+  # The tab that opens another is its lead, so .kit/sessions.md is right from the start.
+  # The path result.terminal.handle is the one Orca 1.4.271's own text output reads
+  # (cli/terminals/terminal-format.js); with --json it prints the whole response.
+  handle=$(printf '%s' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["terminal"]["handle"])' 2>/dev/null || true)
+  # The lead's name comes from its own line in the map. A tab with no line (main, when Sid
+  # opened it by hand and it never listed itself) is named by its handle alone.
+  lead=$(awk -F' [|] ' -v h="$ORCA_TERMINAL_HANDLE" '$2 == h { print $1 " (" h ")"; exit }' .kit/sessions.md 2>/dev/null || true)
+  # An if, and `|| true` on the write: once the tab exists, nothing here may make the script
+  # exit 1, or a session may rerun it and open a second tab.
+  if [ -n "$handle" ]; then
+    mkdir -p .kit && printf '%s | %s | lead: %s | %s | opened %s\n' \
+      "$title" "$handle" "${lead:-$ORCA_TERMINAL_HANDLE}" "$title" "$(date +%Y-%m-%d)" >> .kit/sessions.md || true
+  fi
 else
   printf '%s\n' "$cmd"
 fi

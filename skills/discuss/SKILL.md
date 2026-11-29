@@ -37,30 +37,9 @@ If a question's answer is a finding (a measurement, an experiment, a red-team re
 
 If there is a clearly more ambitious version of what Sid is asking for, name it once.
 
-## Sorting
+## Sorting and asking
 
-Every open point is one of three kinds, and only one kind reaches Sid.
-
-| Kind | Examples | What you do |
-|---|---|---|
-| Facts | How a library behaves, what the code does, what an API allows | Find them yourself. Send a subagent so you don't block, and keep asking the questions that don't depend on its answer. |
-| Technical calls Sid wouldn't have a feel for | Library choice, file layout, retry policy | Make them and write each one down with why. List them for Sid, one line each, so Sid can veto. |
-| Sid's calls | Goals, taste, scope, trade-offs Sid will live with | Ask Sid. |
-
-## Asking
-
-Ask in rounds. A round holds the questions that can be answered now, without guessing the answers to other open questions. That is usually two to four. For each question give:
-
-- the question in plain words;
-- the options, each with what it leads to, what it costs, and when Sid would regret it.
-
-Give no lean and mark no favourite, in the wording or in the order, because Sid tends to take whatever is recommended. Don't word a question so that "yes" picks an option. If Sid asks what you'd pick, say it then, with the strongest case against it. Ask in prose rather than with a picker. Sid usually types their own answer, and the answer is often a third option.
-
-When Sid answers with a hunch or a worry instead of a choice, treat it as the most useful thing in the round. Say what you think it points at, follow it further, and fold it into the tree.
-
-A quick "yes" settles what's cheap to undo. A choice that's costly to undo gets asked alone, in a form "yes" can't answer.
-
-When Sid asks for an expert's view, or when your options all look alike, use the `expert` skill. Don't answer from this session's view, which is already anchored on what it proposed.
+Sort and ask as `rules/working-with-sid.md` says under "Questions and choices". Find the facts yourself (send a subagent, and keep asking what doesn't depend on it). Make the technical calls and list them for veto. Ask Sid only Sid's calls, two to four a round, and only the ones that can be answered now. When options all look alike, use the `expert` skill.
 
 ## What working looks like
 
@@ -88,9 +67,11 @@ Sid should be able to close this session at any moment without losing anything.
 
 If a part turns out to need its own deep discussion, propose a spinoff with the `spinoff` skill instead of going deep here. The main session should hold the whole picture, not every detail.
 
+This tab doesn't change code. When a part settles and needs building, write its spec and start a worker (the `build` skill), or offer Sid a Build tab.
+
 ## Done
 
-The discussion is done when both of these are true:
+The discussion is done when all three are true:
 
 - every branch of the tree is settled, or explicitly parked in Open;
 - every part that will be built has its "Works when" examples;
@@ -98,4 +79,4 @@ The discussion is done when both of these are true:
 
 Write those five sentences in plain words. For the project they go in architecture.md, under "How it fits together". For a part they go in the part's "What it does". Ask Sid to say back anything that doesn't match their picture. Sid restating it in their own words is the real check; a "yes" to your words is a weaker one.
 
-Then say in one line what's ready next: a spinoff, a build, or more discussion.
+Then tell Sid what's ready next (a spinoff, a build, or more discussion) in the shape under "When Sid comes back" in `rules/working-with-sid.md`.

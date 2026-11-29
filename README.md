@@ -22,17 +22,17 @@ Every rule says why it exists, because a rule the model doesn't understand gets 
 
 | Path | What it is |
 |---|---|
-| `CLAUDE.md` | How to work with Sid: hunches, pushback, choices, writing, evidence, subagents. It loads in every session in this repo, and is installed into each project as `.claude/rules/working-with-sid.md`, where it loads the same way. |
+| `CLAUDE.md` | How to work with Sid: hunches, pushback, choices, writing, evidence, subagents, and how tabs work together. It loads in every session in this repo, and is installed into each project as `.claude/rules/working-with-sid.md`, where it loads the same way. |
 | `SETUP.md` | What a setup session does in a folder: look first, tell Sid, then fit the kit to the case. |
 | `skills/kit/` | The setup's knowledge of itself: Orca, accounts, Claude Code features, project file templates, and how to change the kit. |
 | `skills/discuss/` | Settles a design with Sid, round by round, and writes it down. |
 | `skills/spinoff/` | Opens a tab for one part, with a brief. |
-| `skills/save/` | Writes a session into the files, tells main, and says when it's safe to close. |
+| `skills/save/` | Writes a session into the files and tells its lead, which closes the tab. |
 | `skills/build/` | Parallel workers in waves, with a skeleton first, then proof and a checkpoint. |
 | `skills/expert/` | Independent views from fresh experts on different Claude models, and a short debate when they disagree ("council"). |
 | `skills/tests/` | Which checks can see which failures, how to classify a failure, what a change ripples into, and pruning. |
 | `skills/rewrite/` | Rewrites text for other readers in one human voice, or Slack messages in Sid's voice. |
-| `skills/retro/` | Finds what cost Sid time and fixes the cause where it lives. |
+| `skills/retro/` | Tells Sid what happened over recent sessions, and proposes the few changes that would stop it happening again. |
 | `agents/doubter.md` | Adversarial reviewer. It gets the artifact and its contract, never the author's conclusion. |
 | `agents/expert.md` | A domain expert who reasons first and checks precedent second. |
 | `agents/test-auditor.md` | Judges a test suite: what each test depends on, what it catches, and what nothing proves. |
